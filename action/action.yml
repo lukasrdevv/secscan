@@ -1,0 +1,77 @@
+name: secscan
+description: Offline secret and web-security scan for local project folders (SARIF upload ready)
+author: secscan
+branding:
+  icon: shield
+  color: red
+
+inputs:
+  path:
+    description: Project folder to scan (local path inside the runner workspace)
+    required: false
+    default: .
+  fail-on:
+    description: Minimum severity that fails the job (low, medium, high)
+    required: false
+    default: high
+  scan-web:
+    description: Also run `secscan web`
+    required: false
+    default: "true"
+  upload-sarif:
+    description: Upload SARIF results to GitHub code scanning
+    required: false
+    default: "true"
+  baseline:
+    description: Optional baseline JSON to suppress known findings
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Install secscan
+      shell: bash
+      run: |
+        set -euo pipefail
+        cargo install --path "${{ github.action_path }}/.." --locked --force
+
+    - name: Run secscan secrets
+      shell: bash
+      run: |
+        set -euo pipefail
+        ARGS=(secrets "${{ inputs.path }}" --format sarif --fail-on "${{ inputs.fail-on }}")
+        if [ -n "${{ inputs.baseline }}" ]; then
+          ARGS+=(--baseline "${{ inputs.baseline }}")
+        fi
+        secscan "${ARGS[@]}" > secscan-secrets.sarif || echo "SECSCAN_SECRETS_EXIT=$?" >> "$GITHUB_ENV"
+
+    - name: Run secscan web
+      if: inputs.scan-web == 'true'
+      shell: bash
+      run: |
+        set -euo pipefail
+        secscan web "${{ inputs.path }}" --format sarif --fail-on "${{ inputs.fail-on }}" > secscan-web.sarif || echo "SECSCAN_WEB_EXIT=$?" >> "$GITHUB_ENV"
+
+    - name: Upload secrets SARIF
+      if: inputs.upload-sarif == 'true' && hashFiles('secscan-secrets.sarif') != ''
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: secscan-secrets.sarif
+        category: secscan-secrets
+
+    - name: Upload web SARIF
+      if: inputs.upload-sarif == 'true' && inputs.scan-web == 'true' && hashFiles('secscan-web.sarif') != ''
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: secscan-web.sarif
+        category: secscan-web
+
+    - name: Fail if findings exceeded threshold
+      shell: bash
+      run: |
+        set -euo pipefail
+        exit_code=0
+        if [ "${SECSCAN_SECRETS_EXIT:-0}" != "0" ]; then exit_code=1; fi
+        if [ "${SECSCAN_WEB_EXIT:-0}" != "0" ]; then exit_code=1; fi
+        exit "$exit_code"

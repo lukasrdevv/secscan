@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="420" rx="12" fill="url(#bg)"/>
+  <text x="36" y="48" fill="#6ee7b7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20">$ secscan secrets . --format table</text>
+  <text x="36" y="92" fill="#e5e7eb" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">secscan secrets: 2 finding(s)</text>
+  <text x="36" y="128" fill="#f87171" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16">critical  aws-access-key   leak.env:1   AKIA**************LE</text>
+  <text x="36" y="156" fill="#f87171" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16">critical  openai-api-key   leak.env:2   sk-a**************12</text>
+  <text x="36" y="210" fill="#6ee7b7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20">$ secscan web .</text>
+  <text x="36" y="254" fill="#e5e7eb" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">secscan web: grade F   stack: Express</text>
+  <text x="36" y="290" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16">high  web-cors-wildcard-credentials  server.js:1</text>
+  <text x="36" y="318" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16">high  web-cookie-missing-httponly    server.js:4</text>
+  <text x="36" y="370" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14">offline · folders only · secrets masked · no network</text>
+</svg>
