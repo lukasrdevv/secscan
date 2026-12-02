@@ -10,15 +10,18 @@
 
 ![secscan demo](assets/demo/secscan.gif)
 
-[SVG version](assets/demo/secscan.svg) · regenerate with `vhs assets/demo/secscan.tape`
+TUI demo: generate with `vhs assets/demo/secscan-tui.tape` → `assets/demo/secscan-tui.gif`
+
+[CLI SVG](assets/demo/secscan.svg) · [TUI tape](assets/demo/secscan-tui.tape) · regenerate with `vhs assets/demo/secscan.tape` / `vhs assets/demo/secscan-tui.tape`
 
 <details>
-<summary>Generate the GIF locally with VHS</summary>
+<summary>Generate the GIFs locally with VHS</summary>
 
 ```bash
 # https://github.com/charmbracelet/vhs
 cargo install --path .
 vhs assets/demo/secscan.tape
+vhs assets/demo/secscan-tui.tape
 ```
 
 </details>
@@ -39,6 +42,9 @@ cd secscan && cargo install --path . --locked
 ## Quick start
 
 ```bash
+secscan                      # interactive TUI (TTY only)
+secscan ui .                 # same, explicit path
+secscan config               # first-run prefs (theme, default folder, fix tool)
 secscan init                 # writes .secscan.toml (+ optional --hook)
 secscan secrets .            # scan working tree
 secscan secrets . --history  # every commit diff
@@ -49,6 +55,42 @@ secscan explain aws-access-key
 ```
 
 Output formats: `--format table|json|sarif`. Exit non-zero with `--fail-on low|medium|high`.
+Scripts/CI: the TUI never opens when stdout is not a TTY, or when `--no-tui`, `--json`, or `--sarif` is set.
+
+## Terminal UI
+
+`secscan` / `secscan ui [PATH]` opens a full-screen, keyboard-first UI (ratatui). Fully offline, folder-only, secrets always masked, and the tool never changes project files except confirmed exports / baseline writes.
+
+### Keys
+
+| Key | Action |
+|-----|--------|
+| `↑`/`↓` or `j`/`k` | Move |
+| `Tab` | Switch list / detail |
+| `Enter` | Start scan / open detail |
+| `Esc` | Back |
+| `/` | Filter findings |
+| `1`–`4` | Severity filter (crit/high/med/low); `0` clears |
+| `g` | Group by file → rule → flat |
+| `s` | Sort severity → file → rule |
+| `t` | Cycle fix-prompt style (cursor/claude/generic) |
+| `c` | Copy selected fix prompt |
+| `a` | Copy all (grouped) for current filter |
+| `e` | Export `fix-prompts.md` + JSON/SARIF (confirm) |
+| `i` | Add secret finding to baseline (confirm) |
+| `r` | Rescan |
+| `?` | Help overlay |
+| `q` / `Ctrl+C` | Quit |
+
+### Config location
+
+UI prefs (default folder, theme, fix-prompt tool) live in a TOML file via the `directories` crate — **no tokens or keys**:
+
+- Windows: `%APPDATA%\secscan\secscan\config.toml`
+- macOS: `~/Library/Application Support/dev.secscan.secscan/config.toml`
+- Linux: `~/.config/secscan/config.toml`
+
+Run `secscan config` (or `secscan config --force`) to re-open the wizard.
 
 ## AI fix prompts
 

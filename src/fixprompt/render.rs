@@ -4,13 +4,14 @@ use crate::fixprompt::finding_id;
 use crate::secrets::SecretHit;
 use crate::severity::Severity;
 use crate::web::WebFinding;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::io::Write;
 use std::path::Path;
 
 /// Which AI tool the prompt is aimed at (only changes the opening line).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, clap::ValueEnum)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, clap::ValueEnum, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum AiTool {
     #[default]
     Generic,

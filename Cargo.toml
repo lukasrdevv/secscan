@@ -24,15 +24,20 @@ anyhow = "1.0.105"
 arboard = "3.7.0"
 clap = { version = "4.6", features = ["derive"] }
 comfy-table = "8.0.1"
+crossterm = "0.28"
+directories = "6"
 git2 = { version = "0.21.0", default-features = false, features = ["vendored-libgit2"] }
 globset = "0.4.22"
 ignore = "0.4.35"
 indicatif = "0.17"
+inquire = "0.7"
 owo-colors = "4.4.2"
+ratatui = "0.29"
 rayon = "1.12.0"
 regex = "1.13.2"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
+syntect = { version = "5", default-features = false, features = ["default-fancy"] }
 thiserror = "2.0.21"
 toml = "0.8"
 tracing = "0.1.44"

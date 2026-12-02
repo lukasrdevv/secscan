@@ -15,6 +15,7 @@ pub mod path;
 pub mod scan;
 pub mod secrets;
 pub mod severity;
+pub mod tui;
 pub mod web;
 
 pub use error::{Error, Result};

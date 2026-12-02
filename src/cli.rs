@@ -21,12 +21,30 @@ pub struct Cli {
     #[arg(short, long, action = clap::ArgAction::Count, global = true)]
     pub verbose: u8,
 
+    /// Never open the interactive TUI (for scripts).
+    #[arg(long, global = true)]
+    pub no_tui: bool,
+
+    /// Prefer machine-readable JSON (disables the TUI when no subcommand).
+    #[arg(long, global = true)]
+    pub json: bool,
+
+    /// Prefer SARIF (disables the TUI when no subcommand).
+    #[arg(long, global = true)]
+    pub sarif: bool,
+
     #[command(subcommand)]
-    pub command: Commands,
+    pub command: Option<Commands>,
 }
 
 #[derive(Debug, Subcommand)]
 pub enum Commands {
+    /// Open the interactive terminal UI (default when stdout is a TTY).
+    Ui(UiArgs),
+
+    /// First-run / preferences wizard (theme, default folder, fix-prompt tool).
+    Config(ConfigArgs),
+
     /// Scan a folder for leaked secrets and risky committed files.
     Secrets(SecretsArgs),
 
@@ -44,6 +62,20 @@ pub enum Commands {
 
     /// Explain a rule by id (description, severity, fix hint).
     Explain(ExplainArgs),
+}
+
+#[derive(Debug, Clone, Parser)]
+pub struct UiArgs {
+    /// Local folder to scan (default: current directory, or config default).
+    #[arg(default_value = ".")]
+    pub path: String,
+}
+
+#[derive(Debug, Clone, Parser)]
+pub struct ConfigArgs {
+    /// Re-run the setup wizard even if config already exists.
+    #[arg(long)]
+    pub force: bool,
 }
 
 #[derive(Debug, Clone, Parser)]
