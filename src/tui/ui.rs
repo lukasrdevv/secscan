@@ -2,9 +2,7 @@
 
 use crate::tui::app::{App, Screen};
 use crate::tui::theme::Theme;
-use crate::tui::widgets::{
-    detail, findings, footer, header, help, start, summary,
-};
+use crate::tui::widgets::{detail, findings, footer, header, help, start, summary};
 use ratatui::layout::{Constraint, Direction, Layout, Rect};
 use ratatui::widgets::{Block, Borders, Clear, Paragraph};
 use ratatui::Frame;

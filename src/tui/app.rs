@@ -5,8 +5,8 @@ use crate::fixprompt::{
 };
 use crate::severity::Severity;
 use crate::tui::config::{ThemeMode, UserConfig};
-use crate::tui::scan_job::{ScanMessage, ScanResult};
 pub use crate::tui::scan_job::ScanKind;
+use crate::tui::scan_job::{ScanMessage, ScanResult};
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
@@ -288,10 +288,7 @@ impl App {
         }
 
         if self.screen == Screen::Help {
-            if matches!(
-                action,
-                AppAction::Esc | AppAction::Help | AppAction::Enter
-            ) {
+            if matches!(action, AppAction::Esc | AppAction::Help | AppAction::Enter) {
                 self.screen = if self.narrow {
                     Screen::Detail
                 } else {

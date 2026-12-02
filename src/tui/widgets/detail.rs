@@ -30,14 +30,17 @@ pub fn render(frame: &mut Frame, area: Rect, app: &App, theme: &Theme) {
 
     let Some(f) = app.selected_finding() else {
         frame.render_widget(
-            Paragraph::new("No finding selected")
-                .style(Style::default().fg(theme.muted)),
+            Paragraph::new("No finding selected").style(Style::default().fg(theme.muted)),
             inner,
         );
         return;
     };
 
-    let mut constraints = vec![Constraint::Length(4), Constraint::Min(4), Constraint::Length(8)];
+    let mut constraints = vec![
+        Constraint::Length(4),
+        Constraint::Min(4),
+        Constraint::Length(8),
+    ];
     if f.is_secret {
         constraints.insert(0, Constraint::Length(3));
     }
@@ -135,10 +138,7 @@ fn build_snippet_lines(
     highlight_or_plain(&context, &f.file, theme)
 }
 
-fn load_masked_context(
-    root: &Path,
-    f: &crate::fixprompt::FixPromptFinding,
-) -> String {
+fn load_masked_context(root: &Path, f: &crate::fixprompt::FixPromptFinding) -> String {
     let path = root.join(&f.file);
     let Ok(text) = std::fs::read_to_string(&path) else {
         return f.masked_snippet.clone().unwrap_or_default();

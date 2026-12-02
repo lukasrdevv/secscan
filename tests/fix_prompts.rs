@@ -50,7 +50,7 @@ fn sentence_count(text: &str) -> usize {
     }
 
     cleaned
-        .split(|c| matches!(c, '.' | '!' | '?'))
+        .split(['.', '!', '?'])
         .map(str::trim)
         .filter(|s| !s.is_empty())
         .count()
@@ -439,9 +439,18 @@ fn wording_limits_for_all_rules() {
         metas.push((id, m.what_is_wrong, m.fix_prompt_template));
     }
     for (id, m) in [
-        ("web-missing-content_security_policy", web_rule_meta("web-missing-content_security_policy").unwrap()),
-        ("web-cors-wildcard", web_rule_meta("web-cors-wildcard").unwrap()),
-        ("web-docker-secret-env", web_rule_meta("web-docker-secret-env").unwrap()),
+        (
+            "web-missing-content_security_policy",
+            web_rule_meta("web-missing-content_security_policy").unwrap(),
+        ),
+        (
+            "web-cors-wildcard",
+            web_rule_meta("web-cors-wildcard").unwrap(),
+        ),
+        (
+            "web-docker-secret-env",
+            web_rule_meta("web-docker-secret-env").unwrap(),
+        ),
     ] {
         metas.push((id, m.what_is_wrong, m.fix_prompt_template));
     }
@@ -560,7 +569,8 @@ fn wording_limits_web_catalog() {
 #[test]
 fn env_fixture_never_leaks_raw_keys_anywhere() {
     let sk = "sk-abcdefghijklmnopqrstuvwxyzABCDEF123456";
-    let service_role = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.service_role_fake_payload_xxxxxxxxxxxxxxxx";
+    let service_role =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.service_role_fake_payload_xxxxxxxxxxxxxxxx";
     let dir = tempdir().unwrap();
     let root = dir.path();
     std::fs::write(
@@ -654,7 +664,9 @@ fn env_fixture_never_leaks_raw_keys_anywhere() {
     // Masked forms should appear somewhere.
     let masked_sk = mask_secret(sk);
     assert!(
-        outputs.iter().any(|o| o.contains(&masked_sk) || o.contains('…')),
+        outputs
+            .iter()
+            .any(|o| o.contains(&masked_sk) || o.contains('…')),
         "expected masked output"
     );
 }

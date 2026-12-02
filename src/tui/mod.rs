@@ -20,9 +20,7 @@ pub use config::{run_wizard, UserConfig};
 pub fn render_test_frame(app: &App, width: u16, height: u16) -> String {
     let backend = ratatui::backend::TestBackend::new(width, height);
     let mut terminal = ratatui::Terminal::new(backend).expect("test terminal");
-    terminal
-        .draw(|frame| ui::draw(frame, app))
-        .expect("draw");
+    terminal.draw(|frame| ui::draw(frame, app)).expect("draw");
     let buffer = terminal.backend().buffer().clone();
     let mut out = String::new();
     for y in 0..height {
@@ -278,9 +276,7 @@ fn dispatch(
 
 fn prompt_export_dir(default: &str) -> anyhow::Result<Option<String>> {
     use inquire::{Confirm, Text};
-    let path = Text::new("Export folder:")
-        .with_default(default)
-        .prompt()?;
+    let path = Text::new("Export folder:").with_default(default).prompt()?;
     if Confirm::new("Write fix-prompts.md, JSON, and SARIF there?")
         .with_default(true)
         .prompt()?

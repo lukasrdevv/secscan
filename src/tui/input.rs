@@ -18,10 +18,7 @@ pub fn map_key(key: KeyEvent, app: &App) -> AppAction {
         };
     }
 
-    if matches!(
-        app.screen,
-        Screen::ConfirmExport | Screen::ConfirmIgnore
-    ) {
+    if matches!(app.screen, Screen::ConfirmExport | Screen::ConfirmIgnore) {
         return match key.code {
             KeyCode::Enter | KeyCode::Char('y') | KeyCode::Char('Y') => {
                 if app.screen == Screen::ConfirmExport {

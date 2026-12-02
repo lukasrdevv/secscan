@@ -26,8 +26,7 @@ fn run() -> anyhow::Result<i32> {
     match cli.command {
         None => {
             if tui::should_open_tui(cli.no_tui, cli.json, cli.sarif) {
-                let path = validate_scan_path(".")
-                    .with_context(|| "invalid scan path '.'")?;
+                let path = validate_scan_path(".").with_context(|| "invalid scan path '.'")?;
                 commands::ui::run(&secscan::cli::UiArgs { path: ".".into() }, &path)
             } else {
                 anyhow::bail!(

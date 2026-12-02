@@ -95,10 +95,7 @@ mod tests {
     fn assignment_snippet_masks_value() {
         let line = "OPENAI_API_KEY=sk-abcdefghijklmnopqrstuvwxyz012345";
         let secret = "sk-abcdefghijklmnopqrstuvwxyz012345";
-        assert_eq!(
-            mask_line_snippet(line, secret),
-            "OPENAI_API_KEY=sk-a…45"
-        );
+        assert_eq!(mask_line_snippet(line, secret), "OPENAI_API_KEY=sk-a…45");
     }
 
     #[test]

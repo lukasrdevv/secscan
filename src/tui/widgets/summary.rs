@@ -32,7 +32,10 @@ pub fn render(frame: &mut Frame, area: Rect, app: &App, theme: &Theme) {
     if secrets > 0 {
         spans.push(Span::raw("  "));
         spans.push(Span::styled(
-            format!("{secrets} leaked secret{}", if secrets == 1 { "" } else { "s" }),
+            format!(
+                "{secrets} leaked secret{}",
+                if secrets == 1 { "" } else { "s" }
+            ),
             Style::default()
                 .fg(theme.secret)
                 .add_modifier(Modifier::BOLD),

@@ -71,7 +71,11 @@ pub fn run_wizard(suggested_root: Option<&Path>) -> anyhow::Result<UserConfig> {
 
     let default_path = suggested_root
         .map(|p| p.display().to_string())
-        .or_else(|| std::env::current_dir().ok().map(|p| p.display().to_string()))
+        .or_else(|| {
+            std::env::current_dir()
+                .ok()
+                .map(|p| p.display().to_string())
+        })
         .unwrap_or_else(|| ".".into());
 
     let folder = Text::new("Default folder to scan:")
@@ -87,9 +91,12 @@ pub fn run_wizard(suggested_root: Option<&Path>) -> anyhow::Result<UserConfig> {
         _ => ThemeMode::Auto,
     };
 
-    let tool_label = Select::new("Default fix-prompt tool:", vec!["cursor", "claude", "generic"])
-        .with_starting_cursor(2)
-        .prompt()?;
+    let tool_label = Select::new(
+        "Default fix-prompt tool:",
+        vec!["cursor", "claude", "generic"],
+    )
+    .with_starting_cursor(2)
+    .prompt()?;
     let default_tool = match tool_label {
         "cursor" => AiTool::Cursor,
         "claude" => AiTool::Claude,
@@ -111,10 +118,7 @@ pub fn run_wizard(suggested_root: Option<&Path>) -> anyhow::Result<UserConfig> {
         default_tool,
     };
 
-    if Confirm::new("Save config?")
-        .with_default(true)
-        .prompt()?
-    {
+    if Confirm::new("Save config?").with_default(true).prompt()? {
         let path = cfg.save()?;
         println!("saved {}", path.display());
     }

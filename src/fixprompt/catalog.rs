@@ -34,7 +34,9 @@ pub fn validate_placeholders(template: &str) -> Result<(), String> {
     }
     let file_count = template.matches("{file}").count();
     if file_count > 1 {
-        return Err(format!("{{file}} appears {file_count} times; at most once allowed"));
+        return Err(format!(
+            "{{file}} appears {file_count} times; at most once allowed"
+        ));
     }
     // Reject unknown `{...}` tokens so typos fail the build.
     let bytes = template.as_bytes();
@@ -484,7 +486,11 @@ mod tests {
                 .split(['.', '!', '?'])
                 .filter(|s| !s.trim().is_empty())
                 .count();
-            assert!(n <= 2, "{id}: what_is_wrong too long ({n}): {}", meta.what_is_wrong);
+            assert!(
+                n <= 2,
+                "{id}: what_is_wrong too long ({n}): {}",
+                meta.what_is_wrong
+            );
         }
     }
 }
