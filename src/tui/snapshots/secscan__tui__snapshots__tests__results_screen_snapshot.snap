@@ -16,12 +16,12 @@ expression: frame
 │                                        ││why:  Leaked cloud keys can be abused.                  │
 │                                        ││leak.env:1                                              │
 │                                        ││╭ snippet ─────────────────────────────────────────────╮│
-│                                        │││AKIA**************LE                                  ││
+│                                        │││AKIA…LE                                               ││
 │                                        │││                                                      ││
 │                                        ││╰──────────────────────────────────────────────────────╯│
 │                                        ││╭ fix prompt ──────────────────────────────────────────╮│
 │                                        │││In `leak.env` line 1 there is a hardcoded AWS access  ││
-│                                        │││key (`AKIA**************LE`). Move it to an           ││
+│                                        │││key (`AKIA…LE`). Move it to an environment variable.  ││
 │                                        ││╰──────────────────────────────────────────────────────╯│
 ╰────────────────────────────────────────╯╰────────────────────────────────────────────────────────╯
  ↑↓ move · Enter open · Tab pane · / filter · 1-4 sev · g group · s sort · c copy · a all · e export

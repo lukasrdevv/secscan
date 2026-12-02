@@ -675,7 +675,7 @@ mod tests {
                 ".env",
                 2,
                 true,
-                Some("AKIA**************LE"),
+                Some("AKIA…LE"),
             ),
             finding(
                 "web-cors-wildcard",
@@ -762,7 +762,7 @@ mod tests {
     fn copy_prompt_is_masked() {
         let app = sample_app();
         let prompt = app.selected_fix_prompt().unwrap();
-        assert!(prompt.contains("AKIA**************LE"));
+        assert!(prompt.contains("AKIA…LE"));
         assert!(!prompt.contains("AKIAIOSFODNN7EXAMPLE"));
     }
 
@@ -770,7 +770,7 @@ mod tests {
     fn copy_all_grouped_masked() {
         let app = sample_app();
         let text = app.filtered_fix_prompts_grouped();
-        assert!(text.contains("AKIA**************LE") || text.contains("aws-access-key"));
+        assert!(text.contains("AKIA…LE") || text.contains("aws-access-key"));
         assert!(!text.contains("AKIAIOSFODNN7EXAMPLE"));
     }
 

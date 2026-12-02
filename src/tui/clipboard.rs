@@ -35,7 +35,7 @@ mod tests {
     #[test]
     fn allows_masked() {
         assert!(!looks_like_unmasked_secret(
-            "Fix AKIA**************LE in .env. Change nothing else."
+            "Fix AKIA…LE in .env. Change nothing else."
         ));
     }
 

@@ -60,13 +60,19 @@ pub fn run(args: &ExplainArgs) -> anyhow::Result<i32> {
     anyhow::bail!("unknown rule id '{id}'. Run `secscan rules` to list built-in rules.");
 }
 
-fn risky_docs() -> [(&'static str, &'static str, &'static str, &'static str); 5] {
+fn risky_docs() -> [(&'static str, &'static str, &'static str, &'static str); 6] {
     [
         (
             "risky-dotenv",
+            "medium",
+            ".env* exists and isn't listed in .gitignore",
+            "Add .env to .gitignore; commit only .env.example with empty placeholders.",
+        ),
+        (
+            "risky-dotenv-tracked",
             "high",
-            "Unignored .env* file present in the tree",
-            "Gitignore real .env files; commit only .env.example with placeholders.",
+            ".env* is tracked in the git index",
+            "git rm --cached the file, add it to .gitignore, keep only .env.example.",
         ),
         (
             "risky-ssh-key",

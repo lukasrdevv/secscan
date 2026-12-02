@@ -13,7 +13,7 @@ mod tests {
 
     /// Well-known fake AWS key used only in fixtures — must never appear in UI/clipboard text.
     const RAW_KEY: &str = "AKIAIOSFODNN7EXAMPLE";
-    const MASKED: &str = "AKIA**************LE";
+    const MASKED: &str = "AKIA…LE";
 
     fn fixture_app() -> App {
         let cfg = UserConfig::default();

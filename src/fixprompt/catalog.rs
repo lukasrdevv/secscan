@@ -19,17 +19,22 @@ const KNOWN_PLACEHOLDERS: &[&str] = &[
 
 /// Validate that a template is non-empty, ends correctly, and only uses known placeholders.
 ///
-/// `{file}` is required. Other placeholders are optional (file-level findings may omit `{line}`).
+/// `{file}` may appear at most once (natural language). Templates must not start with `Edit`.
 pub fn validate_placeholders(template: &str) -> Result<(), String> {
     if template.trim().is_empty() {
         return Err("empty template".into());
     }
-    let trimmed = template.trim_end();
-    if !trimmed.ends_with("Change nothing else.") {
+    let trimmed = template.trim_start();
+    if trimmed.starts_with("Edit ") || trimmed.starts_with("Edit `") {
+        return Err("template must not start with \"Edit\"".into());
+    }
+    let trimmed_end = template.trim_end();
+    if !trimmed_end.ends_with("Change nothing else.") {
         return Err("template must end with \"Change nothing else.\"".into());
     }
-    if !template.contains("{file}") {
-        return Err("missing placeholder {file}".into());
+    let file_count = template.matches("{file}").count();
+    if file_count > 1 {
+        return Err(format!("{{file}} appears {file_count} times; at most once allowed"));
     }
     // Reject unknown `{...}` tokens so typos fail the build.
     let bytes = template.as_bytes();
@@ -84,9 +89,17 @@ const RISKY_META: &[(&str, RuleFixMeta)] = &[
     (
         "risky-dotenv",
         RuleFixMeta {
-            what_is_wrong: "A real `.env` file is present and not ignored by git.",
+            what_is_wrong: "A `.env` file exists and isn't listed in `.gitignore`.",
             why_it_matters: "Environment files often hold live secrets that get committed by accident.",
-            fix_prompt_template: "In `{file}` there is a `.env` file that should not be committed. Add it to `.gitignore`, keep only `.env.example` with empty placeholders, and remove secrets from the repo. Change nothing else.",
+            fix_prompt_template: "The `.env` file in this project isn't listed in `.gitignore`, so it could be committed by accident. Add `.env` to `.gitignore`, and if it's already tracked, remove it from git with `git rm --cached .env`. Create a `.env.example` with the same variable names and empty values. Change nothing else.",
+        },
+    ),
+    (
+        "risky-dotenv-tracked",
+        RuleFixMeta {
+            what_is_wrong: "A `.env` file is tracked by git.",
+            why_it_matters: "Tracked env files mean secrets are already in the repository.",
+            fix_prompt_template: "The `.env` file in this project is tracked by git. Add `.env` to `.gitignore`, remove it from the index with `git rm --cached .env`, and create a `.env.example` with the same variable names and empty values. Change nothing else.",
         },
     ),
     (
@@ -94,7 +107,7 @@ const RISKY_META: &[(&str, RuleFixMeta)] = &[
         RuleFixMeta {
             what_is_wrong: "A private SSH key file is in the project tree.",
             why_it_matters: "Anyone with the repo can impersonate that key.",
-            fix_prompt_template: "In `{file}` there is a private SSH key. Remove it from the repository, rotate the key, and keep keys out of the project. Change nothing else.",
+            fix_prompt_template: "There is a private SSH key at `{file}`. Remove it from the repository, rotate the key, and keep keys out of the project. Change nothing else.",
         },
     ),
     (
@@ -102,7 +115,7 @@ const RISKY_META: &[(&str, RuleFixMeta)] = &[
         RuleFixMeta {
             what_is_wrong: "Certificate or private key material is stored in the repo.",
             why_it_matters: "Key files in source control are easy to steal and reuse.",
-            fix_prompt_template: "In `{file}` there is key/certificate material. Remove it from the repo and load keys from a secret store instead. Change nothing else.",
+            fix_prompt_template: "There is key or certificate material at `{file}`. Remove it from the repo and load keys from a secret store instead. Change nothing else.",
         },
     ),
     (
@@ -110,7 +123,7 @@ const RISKY_META: &[(&str, RuleFixMeta)] = &[
         RuleFixMeta {
             what_is_wrong: "A cloud credentials JSON file is present in the project.",
             why_it_matters: "These files grant full access to cloud accounts.",
-            fix_prompt_template: "In `{file}` there is a cloud credentials JSON file. Remove it, revoke the credential, and keep credentials outside git. Change nothing else.",
+            fix_prompt_template: "There is a cloud credentials JSON file at `{file}`. Remove it, revoke the credential, and keep credentials outside git. Change nothing else.",
         },
     ),
     (
@@ -118,7 +131,7 @@ const RISKY_META: &[(&str, RuleFixMeta)] = &[
         RuleFixMeta {
             what_is_wrong: "A secret-looking file sits in a publicly served build folder.",
             why_it_matters: "Anything under public/dist is shipped to the internet.",
-            fix_prompt_template: "In `{file}` a secret-looking file is under a public output directory. Remove it from that folder and make sure the build never copies secrets there. Change nothing else.",
+            fix_prompt_template: "A secret-looking file at `{file}` is under a public output directory. Remove it from that folder and make sure the build never copies secrets there. Change nothing else.",
         },
     ),
 ];
@@ -455,6 +468,23 @@ mod tests {
     fn risky_templates_are_valid() {
         for (id, meta) in RISKY_META {
             validate_placeholders(meta.fix_prompt_template).unwrap_or_else(|e| panic!("{id}: {e}"));
+            // Ignore dots inside `backticks` (e.g. `.env`).
+            let mut plain = String::new();
+            let mut in_bt = false;
+            for c in meta.what_is_wrong.chars() {
+                if c == '`' {
+                    in_bt = !in_bt;
+                    continue;
+                }
+                if !in_bt {
+                    plain.push(c);
+                }
+            }
+            let n = plain
+                .split(['.', '!', '?'])
+                .filter(|s| !s.trim().is_empty())
+                .count();
+            assert!(n <= 2, "{id}: what_is_wrong too long ({n}): {}", meta.what_is_wrong);
         }
     }
 }

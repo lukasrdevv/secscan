@@ -2,7 +2,7 @@
 
 use crate::fixprompt::finding_id;
 use crate::secrets::entropy::shannon_entropy;
-use crate::secrets::mask::mask_secret;
+use crate::secrets::mask::mask_line_snippet;
 use crate::secrets::placeholder::is_placeholder;
 use crate::secrets::rules::{RuleSet, SecretRule};
 use crate::severity::Severity;
@@ -127,7 +127,7 @@ fn collect_line_hits(
             severity: rule.severity,
             file: file.to_path_buf(),
             line: line_no,
-            masked: mask_secret(secret),
+            masked: mask_line_snippet(line, secret),
             fix: rule.fix.clone(),
             what_is_wrong: rule.what_is_wrong.clone(),
             why_it_matters: rule.why_it_matters.clone(),
@@ -193,7 +193,12 @@ mod tests {
         );
         let hit = h.iter().find(|x| x.rule_id == "aws-access-key").unwrap();
         assert!(!hit.masked.contains("IOSFODNN7EXAMP"));
-        assert!(hit.masked.starts_with("AKIA"));
+        assert!(
+            hit.masked.contains("AKIA…LE") || hit.masked.ends_with("AKIA…LE"),
+            "masked={}",
+            hit.masked
+        );
+        assert!(hit.masked.starts_with("AWS_KEY=") || hit.masked.starts_with("AKIA"));
     }
 
     #[test]

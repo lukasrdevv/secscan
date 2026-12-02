@@ -6,7 +6,7 @@ expression: slim
   {
     "file": "leak.env",
     "line": 1,
-    "masked": "AKIA**************LE",
+    "masked": "AWS_ACCESS_KEY_ID=AKIA…LE",
     "rule_id": "aws-access-key",
     "severity": "high"
   }

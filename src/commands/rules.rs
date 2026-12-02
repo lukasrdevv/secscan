@@ -22,7 +22,16 @@ pub fn run(args: &RulesArgs) -> anyhow::Result<i32> {
         }
         // Risky-file pseudo-rules
         for (id, sev, desc) in [
-            ("risky-dotenv", "high", "Unignored .env* file"),
+            (
+                "risky-dotenv",
+                "medium",
+                ".env* exists and is not gitignored",
+            ),
+            (
+                "risky-dotenv-tracked",
+                "high",
+                ".env* is tracked in the git index",
+            ),
             ("risky-ssh-key", "critical", "Private SSH key file"),
             (
                 "risky-key-material",

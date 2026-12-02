@@ -168,7 +168,7 @@ mod tests {
             Severity::Critical,
             "leak.env",
             1,
-            Some("AKIA**************LE".into()),
+            Some("AKIA…LE".into()),
             "hardcoded key",
             "theft",
             "Fix `{masked_snippet}`. Change nothing else.",
@@ -182,8 +182,9 @@ mod tests {
         let json = std::fs::read_to_string(dir.path().join("secscan-report.json")).unwrap();
         let sarif = std::fs::read_to_string(dir.path().join("secscan-report.sarif")).unwrap();
         assert!(!md.contains("AKIAIOSFODNN7EXAMPLE"));
-        assert!(md.contains("AKIA**************LE"));
+        assert!(md.contains("AKIA…LE"));
         assert!(!json.contains("AKIAIOSFODNN7EXAMPLE"));
+        let _ = sarif;
         assert!(sarif.contains("aws-access-key"));
     }
 }

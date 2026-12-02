@@ -75,8 +75,10 @@ impl FixPromptFinding {
     }
 
     pub fn from_secret(hit: &SecretHit, framework: &str) -> Self {
-        // Risky-filename findings are not leaked secret values — skip rotate warning.
-        let is_secret = !hit.rule_id.starts_with("risky-");
+        // Rotate warning for leaked secret values, tracked `.env`, or history hits.
+        let is_secret = !hit.rule_id.starts_with("risky-")
+            || hit.rule_id == "risky-dotenv-tracked"
+            || hit.commit.is_some();
         Self::new(
             hit.rule_id.clone(),
             hit.severity,
@@ -150,10 +152,15 @@ pub fn detect_language(path: &Path) -> &'static str {
     }
 }
 
-fn apply_template(template: &str, finding: &FixPromptFinding) -> String {
+fn apply_template(template: &str, finding: &FixPromptFinding, tool: AiTool) -> String {
     let masked = finding.masked_snippet.as_deref().unwrap_or("");
+    // Cursor already pins the path via `@file`; avoid repeating it in the body.
+    let file_ref = match tool {
+        AiTool::Cursor => "this file",
+        AiTool::Generic | AiTool::Claude => finding.file.as_str(),
+    };
     template
-        .replace("{file}", &finding.file)
+        .replace("{file}", file_ref)
         .replace("{line}", &finding.line.to_string())
         .replace("{rule_id}", &finding.rule_id)
         .replace("{masked_snippet}", masked)
@@ -163,15 +170,14 @@ fn apply_template(template: &str, finding: &FixPromptFinding) -> String {
 
 fn tool_prefix(tool: AiTool, finding: &FixPromptFinding) -> String {
     match tool {
-        AiTool::Generic => String::new(),
+        AiTool::Generic | AiTool::Claude => String::new(),
         AiTool::Cursor => format!("@{} ", finding.file),
-        AiTool::Claude => format!("Edit `{}`. ", finding.file),
     }
 }
 
 /// Render a single-finding fix prompt.
 pub fn render_fix_prompt(finding: &FixPromptFinding, tool: AiTool) -> String {
-    let body = apply_template(&finding.fix_prompt_template, finding);
+    let body = apply_template(&finding.fix_prompt_template, finding, tool);
     let mut out = String::new();
     out.push_str(&tool_prefix(tool, finding));
     out.push_str(body.trim());
@@ -201,9 +207,8 @@ pub fn render_grouped_prompt(
         locations.push_str(&format!("- `{}` line {}\n", f.file, f.line));
     }
     let opener = match tool {
-        AiTool::Generic => String::new(),
+        AiTool::Generic | AiTool::Claude => String::new(),
         AiTool::Cursor => format!("@{} ", first.file),
-        AiTool::Claude => String::new(),
     };
     format!(
         "{opener}Fix every `{rule_id}` finding listed below the same way. {what} {why}\nLocations:\n{locations}Apply the same minimal fix at each location. Change nothing else.",
@@ -338,7 +343,7 @@ mod tests {
             Severity::Critical,
             "src/lib/openai.ts",
             12,
-            Some("sk-p**************Zq".into()),
+            Some("OPENAI_API_KEY=sk-p…Zq".into()),
             "There is a hardcoded OpenAI API key.",
             "Leaked API keys can be abused by anyone who finds them.",
             "In `{file}` line {line} there is a hardcoded OpenAI API key (`{masked_snippet}`). Move it to an environment variable read on the server only, add it to `.env.example` without a value, and make sure `.env` is in `.gitignore`. Change nothing else.",
@@ -352,16 +357,25 @@ mod tests {
     #[test]
     fn renders_masked_not_full() {
         let p = render_fix_prompt(&sample(), AiTool::Generic);
-        assert!(p.contains("sk-p**************Zq"));
+        assert!(p.contains("OPENAI_API_KEY=sk-p…Zq"));
         assert!(p.contains("Change nothing else."));
         assert!(p.contains("src/lib/openai.ts"));
         assert!(!p.contains("sk-proj-FULLSECRET"));
     }
 
     #[test]
-    fn cursor_prefix_mentions_file() {
+    fn cursor_prefix_mentions_file_once() {
         let p = render_fix_prompt(&sample(), AiTool::Cursor);
         assert!(p.starts_with("@src/lib/openai.ts "));
+        assert_eq!(p.matches("src/lib/openai.ts").count(), 1);
+        assert!(!p.starts_with("Edit "));
+    }
+
+    #[test]
+    fn claude_has_no_edit_opener() {
+        let p = render_fix_prompt(&sample(), AiTool::Claude);
+        assert!(!p.starts_with("Edit "));
+        assert_eq!(p.matches("src/lib/openai.ts").count(), 1);
     }
 
     #[test]
