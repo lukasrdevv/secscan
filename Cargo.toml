@@ -1,0 +1,50 @@
+[package]
+name = "secscan"
+version = "0.1.0"
+edition = "2021"
+description = "Offline CLI that scans local project folders for leaked secrets and web-security misconfigurations"
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/lukasrdevv/secscan"
+keywords = ["security", "secrets", "scanner", "cli", "sarif"]
+categories = ["command-line-utilities", "development-tools"]
+rust-version = "1.88"
+
+[[bin]]
+name = "secscan"
+path = "src/main.rs"
+
+[lib]
+name = "secscan"
+path = "src/lib.rs"
+
+[dependencies]
+aho-corasick = "1.1.5"
+anyhow = "1.0.105"
+clap = { version = "4.6", features = ["derive"] }
+comfy-table = "8.0.1"
+git2 = { version = "0.21.0", default-features = false, features = ["vendored-libgit2"] }
+globset = "0.4.22"
+ignore = "0.4.35"
+indicatif = "0.17"
+owo-colors = "4.4.2"
+rayon = "1.12.0"
+regex = "1.13.2"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+thiserror = "2.0.21"
+toml = "0.8"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+
+[dev-dependencies]
+assert_cmd = "2.2"
+insta = { version = "1.49.0", features = ["json"] }
+predicates = "3.1.4"
+predicates-tree = "1.0.13"
+serde_json = "1.0.154"
+tempfile = "3.27.0"
+
+# Dependencies staged for upcoming scanner/output work.
+[lints.rust]
+unused_crate_dependencies = "allow"

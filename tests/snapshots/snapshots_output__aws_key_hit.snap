@@ -1,0 +1,13 @@
+---
+source: tests/snapshots_output.rs
+expression: slim
+---
+[
+  {
+    "file": "leak.env",
+    "line": 1,
+    "masked": "AKIA**************LE",
+    "rule_id": "aws-access-key",
+    "severity": "high"
+  }
+]

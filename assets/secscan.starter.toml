@@ -1,0 +1,30 @@
+# secscan project configuration
+# Docs: https://github.com/lukasrdevv/secscan
+
+[scan]
+# Skip files larger than this (bytes)
+max_file_bytes = 1048576
+# Honour .gitignore / .git/info/exclude
+respect_gitignore = true
+# Extra path globs to skip (gitignore-style)
+skip_globs = [
+  "**/node_modules/**",
+  "**/target/**",
+  "**/vendor/**",
+  "**/dist/**",
+  "**/package-lock.json",
+  "**/pnpm-lock.yaml",
+  "**/yarn.lock",
+  "**/Cargo.lock",
+]
+
+[allowlist]
+# Never report findings under these paths (useful for fixtures)
+paths = [
+  # "**/testdata/**",
+  # "**/fixtures/**",
+]
+
+[rules]
+# Built-in rule ids to disable
+disable = []
