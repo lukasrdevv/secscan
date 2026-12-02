@@ -23,6 +23,7 @@ pub fn write_table(out: &mut dyn Write, hits: &[SecretHit]) -> anyhow::Result<()
         .load_style(UTF8_FULL)
         .set_content_arrangement(ContentArrangement::Dynamic)
         .set_header(vec![
+            Cell::new("Id").add_attribute(Attribute::Bold),
             Cell::new("Severity").add_attribute(Attribute::Bold),
             Cell::new("Rule").add_attribute(Attribute::Bold),
             Cell::new("File").add_attribute(Attribute::Bold),
@@ -41,6 +42,7 @@ pub fn write_table(out: &mut dyn Write, hits: &[SecretHit]) -> anyhow::Result<()
             crate::severity::Severity::Low => Cell::new(h.severity.to_string()).fg(Color::Blue),
         };
         table.add_row(vec![
+            Cell::new(&h.id),
             sev,
             Cell::new(&h.rule_id),
             Cell::new(h.file.display().to_string()),
@@ -60,5 +62,10 @@ pub fn write_table(out: &mut dyn Write, hits: &[SecretHit]) -> anyhow::Result<()
             writeln!(out, "  • {}: {}", h.rule_id.cyan(), h.fix)?;
         }
     }
+    writeln!(
+        out,
+        "\n{}",
+        "Run `secscan fix <id>` for a fix prompt".dimmed()
+    )?;
     Ok(())
 }

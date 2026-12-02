@@ -1,5 +1,6 @@
 //! Command-line interface definitions.
 
+use crate::fixprompt::AiTool;
 use clap::{Parser, Subcommand, ValueEnum};
 use std::path::PathBuf;
 
@@ -31,6 +32,9 @@ pub enum Commands {
 
     /// Run static web-security checks against a project's source and config.
     Web(WebArgs),
+
+    /// Print an offline AI fix prompt for a finding (or all findings).
+    Fix(FixArgs),
 
     /// Write a starter `.secscan.toml` and an optional pre-commit hook.
     Init(InitArgs),
@@ -67,6 +71,18 @@ pub struct SecretsArgs {
     /// Exit non-zero when findings at or above this severity are present.
     #[arg(long, value_enum, default_value_t = FailOn::High)]
     pub fail_on: FailOn,
+
+    /// Print each finding followed by a copyable AI fix prompt.
+    #[arg(long)]
+    pub fix_prompts: bool,
+
+    /// Prefixed opening line style for fix prompts.
+    #[arg(long, value_enum, default_value_t = AiTool::Generic)]
+    pub tool: AiTool,
+
+    /// Copy the last printed fix prompt to the clipboard (local only).
+    #[arg(long)]
+    pub copy: bool,
 }
 
 #[derive(Debug, Clone, Parser)]
@@ -82,6 +98,60 @@ pub struct WebArgs {
     /// Exit non-zero when findings at or above this severity are present.
     #[arg(long, value_enum, default_value_t = FailOn::High)]
     pub fail_on: FailOn,
+
+    /// Print each finding followed by a copyable AI fix prompt.
+    #[arg(long)]
+    pub fix_prompts: bool,
+
+    /// Prefixed opening line style for fix prompts.
+    #[arg(long, value_enum, default_value_t = AiTool::Generic)]
+    pub tool: AiTool,
+
+    /// Copy the last printed fix prompt to the clipboard (local only).
+    #[arg(long)]
+    pub copy: bool,
+}
+
+#[derive(Debug, Clone, Parser)]
+pub struct FixArgs {
+    /// Finding id from the scan table (stable short hash). Omit with `--all`.
+    pub finding_id: Option<String>,
+
+    /// Local folder to scan (default: current directory).
+    #[arg(long, default_value = ".")]
+    pub path: String,
+
+    /// Print prompts for every finding.
+    #[arg(long)]
+    pub all: bool,
+
+    /// Write prompts to this Markdown file (implies `--all` when no id is given).
+    #[arg(long, value_name = "FILE")]
+    pub out: Option<PathBuf>,
+
+    /// Combine findings of the same rule into one prompt with a location list.
+    #[arg(long)]
+    pub group: bool,
+
+    /// Prefixed opening line style for fix prompts.
+    #[arg(long, value_enum, default_value_t = AiTool::Generic)]
+    pub tool: AiTool,
+
+    /// Copy the printed prompt to the clipboard (local only).
+    #[arg(long)]
+    pub copy: bool,
+
+    /// Include web findings (default: secrets + web).
+    #[arg(long, value_enum, default_value_t = FixSource::All)]
+    pub source: FixSource,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum, Default)]
+pub enum FixSource {
+    #[default]
+    All,
+    Secrets,
+    Web,
 }
 
 #[derive(Debug, Clone, Parser)]

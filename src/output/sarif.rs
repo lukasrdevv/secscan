@@ -10,17 +10,27 @@ pub fn write_sarif(out: &mut dyn Write, hits: &[SecretHit]) -> anyhow::Result<()
     let mut seen = std::collections::HashSet::new();
     for h in hits {
         if seen.insert(h.rule_id.clone()) {
+            let help_md = format!(
+                "**What's wrong:** {}\n\n**Why it matters:** {}\n\n**Fix:** {}\n\n**AI fix prompt template:**\n```\n{}\n```",
+                h.what_is_wrong, h.why_it_matters, h.fix, h.fix_prompt_template
+            );
             rules.push(json!({
                 "id": h.rule_id,
                 "name": h.rule_id,
                 "shortDescription": { "text": h.description },
                 "fullDescription": { "text": h.description },
-                "help": { "text": h.fix },
+                "help": {
+                    "text": h.fix,
+                    "markdown": help_md
+                },
                 "defaultConfiguration": {
                     "level": sarif_level(h.severity)
                 },
                 "properties": {
-                    "security-severity": h.severity.to_string()
+                    "security-severity": h.severity.to_string(),
+                    "what_is_wrong": h.what_is_wrong,
+                    "why_it_matters": h.why_it_matters,
+                    "fix_prompt_template": h.fix_prompt_template
                 }
             }));
         }
@@ -33,7 +43,11 @@ pub fn write_sarif(out: &mut dyn Write, hits: &[SecretHit]) -> anyhow::Result<()
                 "ruleId": h.rule_id,
                 "level": sarif_level(h.severity),
                 "message": {
-                    "text": format!("{} ({})", h.description, h.masked)
+                    "text": format!("{} — {} ({})", h.what_is_wrong, h.description, h.masked),
+                    "markdown": format!(
+                        "**{}**\n\n{}\n\nMasked: `{}`",
+                        h.what_is_wrong, h.why_it_matters, h.masked
+                    )
                 },
                 "locations": [{
                     "physicalLocation": {
@@ -48,6 +62,12 @@ pub fn write_sarif(out: &mut dyn Write, hits: &[SecretHit]) -> anyhow::Result<()
                 }],
                 "partialFingerprints": {
                     "primaryLocationLineHash": h.fingerprint()
+                },
+                "properties": {
+                    "findingId": h.id,
+                    "what_is_wrong": h.what_is_wrong,
+                    "why_it_matters": h.why_it_matters,
+                    "fix_prompt_template": h.fix_prompt_template
                 }
             })
         })

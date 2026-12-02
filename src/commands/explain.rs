@@ -17,7 +17,10 @@ pub fn run(args: &ExplainArgs) -> anyhow::Result<i32> {
         println!("  entropy  : {}", rule.entropy);
         println!("  keywords : {}", rule.keywords.join(", "));
         println!("  regex    : {}", rule.regex);
+        println!("  what     : {}", rule.what_is_wrong);
+        println!("  why      : {}", rule.why_it_matters);
         println!("  fix      : {}", rule.fix);
+        println!("  prompt   : {}", rule.fix_prompt_template);
         return Ok(0);
     }
 

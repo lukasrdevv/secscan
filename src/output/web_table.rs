@@ -52,6 +52,7 @@ fn write_table(
         .load_style(UTF8_FULL)
         .set_content_arrangement(ContentArrangement::Dynamic)
         .set_header(vec![
+            Cell::new("Id").add_attribute(Attribute::Bold),
             Cell::new("Severity").add_attribute(Attribute::Bold),
             Cell::new("Rule").add_attribute(Attribute::Bold),
             Cell::new("File").add_attribute(Attribute::Bold),
@@ -67,6 +68,7 @@ fn write_table(
             Severity::Low => Cell::new(f.severity.to_string()).fg(Color::Blue),
         };
         table.add_row(vec![
+            Cell::new(&f.id),
             sev,
             Cell::new(&f.rule_id),
             Cell::new(f.file.display().to_string()),
@@ -80,14 +82,21 @@ fn write_table(
     for f in findings {
         writeln!(
             out,
-            "  • {} {}:{}",
+            "  • [{}] {} {}:{}",
+            f.id,
             f.rule_id.cyan(),
             f.file.display(),
             f.line
         )?;
-        writeln!(out, "    why: {}", f.why)?;
-        writeln!(out, "    fix: {}", f.fix)?;
+        writeln!(out, "    what: {}", f.what_is_wrong)?;
+        writeln!(out, "    why:  {}", f.why_it_matters)?;
+        writeln!(out, "    fix:  {}", f.fix)?;
     }
+    writeln!(
+        out,
+        "\n{}",
+        "Run `secscan fix <id>` for a fix prompt".dimmed()
+    )?;
     Ok(())
 }
 
@@ -126,18 +135,30 @@ fn write_sarif(out: &mut dyn Write, findings: &[WebFinding]) -> anyhow::Result<(
     let mut seen = std::collections::HashSet::new();
     for f in findings {
         if seen.insert(f.rule_id.clone()) {
+            let help_md = format!(
+                "**What's wrong:** {}\n\n**Why it matters:** {}\n\n**Fix:** {}\n\n**AI fix prompt template:**\n```\n{}\n```",
+                f.what_is_wrong, f.why_it_matters, f.fix, f.fix_prompt_template
+            );
             rules.push(json!({
                 "id": f.rule_id,
                 "name": f.rule_id,
                 "shortDescription": { "text": f.title },
                 "fullDescription": { "text": f.why },
-                "help": { "text": f.fix },
+                "help": {
+                    "text": f.fix,
+                    "markdown": help_md
+                },
                 "defaultConfiguration": {
                     "level": match f.severity {
                         Severity::Critical | Severity::High => "error",
                         Severity::Medium => "warning",
                         Severity::Low => "note",
                     }
+                },
+                "properties": {
+                    "what_is_wrong": f.what_is_wrong,
+                    "why_it_matters": f.why_it_matters,
+                    "fix_prompt_template": f.fix_prompt_template
                 }
             }));
         }
@@ -152,7 +173,10 @@ fn write_sarif(out: &mut dyn Write, findings: &[WebFinding]) -> anyhow::Result<(
                     Severity::Medium => "warning",
                     Severity::Low => "note",
                 },
-                "message": { "text": format!("{} — {}", f.title, f.why) },
+                "message": {
+                    "text": format!("{} — {}", f.what_is_wrong, f.why),
+                    "markdown": format!("**{}**\n\n{}", f.what_is_wrong, f.why_it_matters)
+                },
                 "locations": [{
                     "physicalLocation": {
                         "artifactLocation": {
@@ -161,7 +185,13 @@ fn write_sarif(out: &mut dyn Write, findings: &[WebFinding]) -> anyhow::Result<(
                         },
                         "region": { "startLine": f.line.max(1) }
                     }
-                }]
+                }],
+                "properties": {
+                    "findingId": f.id,
+                    "what_is_wrong": f.what_is_wrong,
+                    "why_it_matters": f.why_it_matters,
+                    "fix_prompt_template": f.fix_prompt_template
+                }
             })
         })
         .collect();

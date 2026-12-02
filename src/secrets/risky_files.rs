@@ -1,5 +1,6 @@
 //! Flag risky filenames that should not be committed.
 
+use crate::fixprompt::{finding_id, secret_rule_meta};
 use crate::secrets::SecretHit;
 use crate::severity::Severity;
 use ignore::WalkBuilder;
@@ -107,7 +108,22 @@ pub fn check_path(relative: &Path, tracked_unignored: Option<bool>) -> Option<Se
         .and_then(|s| s.to_str())
         .unwrap_or(&rel);
 
+    let meta = secret_rule_meta(rule_id);
+    let (what_is_wrong, why_it_matters, fix_prompt_template) = match meta {
+        Some(m) => (
+            m.what_is_wrong.to_string(),
+            m.why_it_matters.to_string(),
+            m.fix_prompt_template.to_string(),
+        ),
+        None => (
+            format!("Risky file present: {rel}"),
+            "Sensitive files in a repo are easy to leak.".into(),
+            "In `{file}` there is a risky file (`{rule_id}`). Remove it from the repository and keep secrets out of git. Change nothing else.".into(),
+        ),
+    };
+
     Some(SecretHit {
+        id: finding_id(rule_id, &rel, 1),
         rule_id: rule_id.into(),
         description: format!("Risky file present: {rel}"),
         severity,
@@ -115,6 +131,9 @@ pub fn check_path(relative: &Path, tracked_unignored: Option<bool>) -> Option<Se
         line: 1,
         masked: format!("file:{}", crate::secrets::mask_secret(name)),
         fix: fix.into(),
+        what_is_wrong,
+        why_it_matters,
+        fix_prompt_template,
         commit: None,
         author: None,
         date: None,

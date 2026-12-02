@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-label="secscan fix prompt demo">
+  <defs>
+    <style>
+      .bg { fill: #0f1419; }
+      .panel { fill: #1a2332; stroke: #2d3a4d; stroke-width: 1; }
+      .title { fill: #e7ecf3; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 18px; }
+      .muted { fill: #8b9bb4; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
+      .ok { fill: #6bcf8e; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
+      .warn { fill: #f0c674; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
+      .cmd { fill: #7ec8e3; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; }
+      .prompt { fill: #d7e0ea; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+      .step { fill: #c3a6ff; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; letter-spacing: 0.08em; }
+    </style>
+  </defs>
+  <rect class="bg" width="960" height="540"/>
+  <text class="step" x="40" y="36">1 · FIND</text>
+  <rect class="panel" x="32" y="48" width="896" height="120" rx="8"/>
+  <text class="cmd" x="48" y="78">$ secscan secrets .</text>
+  <text class="title" x="48" y="108">a1b2c3d4  critical  openai-api-key  openai.ts:1  sk-a**************CD</text>
+  <text class="muted" x="48" y="136">Run `secscan fix a1b2c3d4` for a fix prompt</text>
+
+  <text class="step" x="40" y="204">2 · FIX PROMPT</text>
+  <rect class="panel" x="32" y="216" width="896" height="170" rx="8"/>
+  <text class="cmd" x="48" y="246">$ secscan fix a1b2c3d4</text>
+  <text class="warn" x="48" y="274">warning: Rotate this key now. Removing it from the code doesn't make it safe…</text>
+  <text class="prompt" x="48" y="304">In `openai.ts` line 1 there is a hardcoded OpenAI API key (`sk-a**************CD`).</text>
+  <text class="prompt" x="48" y="326">Move it to an environment variable read on the server only… Change nothing else.</text>
+  <text class="ok" x="48" y="358">← copy / paste into your coding AI</text>
+
+  <text class="step" x="40" y="422">3 · PASTE</text>
+  <rect class="panel" x="32" y="434" width="896" height="78" rx="8"/>
+  <text class="muted" x="48" y="466">Cursor / Claude / any coding AI — one problem, one file, nothing else.</text>
+  <text class="ok" x="48" y="492">Offline · masked secrets only · no network from secscan</text>
+</svg>

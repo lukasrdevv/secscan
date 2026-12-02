@@ -4,6 +4,9 @@ use crate::allowlist::PathAllowlist;
 use crate::baseline::Baseline;
 use crate::cli::SecretsArgs;
 use crate::config::Config;
+use crate::fixprompt::{
+    copy_to_clipboard, format_fix_prompt_block, render_fix_prompt, FixPromptFinding,
+};
 use crate::output::{count_failing, write_secrets};
 use crate::scan::{collect_files, WalkOptions};
 use crate::secrets::{scan_file, scan_history, scan_risky_tree, scan_staged, RuleSet, SecretHit};
@@ -51,6 +54,38 @@ pub fn run(args: &SecretsArgs, root: &Path) -> anyhow::Result<i32> {
 
     let mut stdout = std::io::stdout().lock();
     write_secrets(&mut stdout, args.format, &hits)?;
+
+    if args.fix_prompts && !hits.is_empty() {
+        writeln!(stdout)?;
+        let framework = crate::web::detect_stack(root).labels().join(", ");
+        let framework = if framework.is_empty() {
+            "unknown"
+        } else {
+            framework.as_str()
+        };
+        let mut last_prompt = None;
+        for h in &hits {
+            let finding = FixPromptFinding::from_secret(h, framework);
+            write!(stdout, "{}", format_fix_prompt_block(&finding, args.tool))?;
+            writeln!(stdout)?;
+            last_prompt = Some(render_fix_prompt(&finding, args.tool));
+        }
+        if args.copy {
+            if let Some(prompt) = last_prompt {
+                match copy_to_clipboard(&prompt) {
+                    Ok(()) => eprintln!("{}", "copied last prompt to clipboard".dimmed()),
+                    Err(err) => eprintln!("{} {err}", "clipboard:".yellow()),
+                }
+            }
+        }
+    } else if args.copy {
+        eprintln!(
+            "{}",
+            "hint: --copy with secrets requires --fix-prompts (or use `secscan fix <id> --copy`)"
+                .yellow()
+        );
+    }
+
     stdout.flush()?;
 
     let failing = count_failing(&hits, args.fail_on);

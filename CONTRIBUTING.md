@@ -20,14 +20,17 @@ cargo test
 ### Adding a secret rule
 
 1. Append a `[[rules]]` block to `assets/secrets.rules.toml`.
-2. Add true-positive and false-positive samples in `tests/secret_samples.rs`.
-3. Run `cargo test --test secret_samples`.
+2. Every new rule **must** include non-empty `what_is_wrong`, `why_it_matters`, and a `fix_prompt_template` that uses `{file}` (and usually `{line}` / `{masked_snippet}`) and ends with `Change nothing else.`
+3. Add true-positive and false-positive samples in `tests/secret_samples.rs`.
+4. Run `cargo test --test secret_samples` and `cargo test --test fix_prompts` (snapshots + completeness gate).
 
 ### Adding a web check
 
 1. Create `src/web/checks/your_rule.rs` implementing `Check`.
 2. Register it in `src/web/checks/mod.rs` → `all_checks()`.
-3. Add unit tests in the same file and, if useful, a fixture under `fixtures/`.
+3. Add fix-prompt metadata for the rule id in `src/fixprompt/catalog.rs` (`WEB_META`): `what_is_wrong`, `why_it_matters`, and a `fix_prompt_template` ending with `Change nothing else.`
+4. Add unit tests in the same file and, if useful, a fixture under `fixtures/`.
+5. Run `cargo test --test fix_prompts` so missing prompts fail the build.
 
 ## Pull requests
 

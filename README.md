@@ -50,6 +50,22 @@ secscan explain aws-access-key
 
 Output formats: `--format table|json|sarif`. Exit non-zero with `--fail-on low|medium|high`.
 
+## AI fix prompts
+
+Every finding includes a short, ready-to-paste prompt for a coding AI. secscan stays fully offline — it only generates text (no network, no model calls). Prompts never include full secrets, only the masked snippet, and always end with **Change nothing else.**
+
+```bash
+secscan secrets . --fix-prompts          # findings + copyable prompts
+secscan fix <id>                           # prompt for one finding (id from the table)
+secscan fix <id> --tool cursor --copy      # Cursor @file prefix + clipboard
+secscan fix --all --out fix-prompts.md     # Markdown checklist by severity
+secscan fix --all --group                  # one prompt per rule with location list
+```
+
+![AI fix prompt demo](assets/demo/fix-prompts.gif)
+
+For leaked secrets, the CLI also prints a separate warning (not inside the prompt): rotate the key now — removing it from the code does not make it safe if it is already in git history.
+
 ## What it checks
 
 ### `secscan secrets`
