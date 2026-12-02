@@ -38,6 +38,11 @@ fn run() -> anyhow::Result<i32> {
                 .with_context(|| format!("invalid init path '{}'", args.path))?;
             commands::init::run(&args, &path)
         }
+        Commands::Fix(args) => {
+            let path = validate_scan_path(&args.path)
+                .with_context(|| format!("invalid scan path '{}'", args.path))?;
+            commands::fix::run(&args, &path)
+        }
         Commands::Rules(args) => commands::rules::run(&args),
         Commands::Explain(args) => commands::explain::run(&args),
     }

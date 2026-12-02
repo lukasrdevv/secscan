@@ -9,6 +9,7 @@ pub mod cli;
 pub mod commands;
 pub mod config;
 pub mod error;
+pub mod fixprompt;
 pub mod output;
 pub mod path;
 pub mod scan;

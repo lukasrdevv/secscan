@@ -68,6 +68,7 @@ mod tests {
 
     fn hit(rule: &str, file: &str, line: usize, masked: &str) -> SecretHit {
         SecretHit {
+            id: crate::fixprompt::finding_id(rule, file, line),
             rule_id: rule.into(),
             description: "t".into(),
             severity: Severity::High,
@@ -75,6 +76,10 @@ mod tests {
             line,
             masked: masked.into(),
             fix: String::new(),
+            what_is_wrong: "t".into(),
+            why_it_matters: "t".into(),
+            fix_prompt_template: "In `{file}` line {line} fix `{rule_id}`. Change nothing else."
+                .into(),
             commit: None,
             author: None,
             date: None,

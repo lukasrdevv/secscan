@@ -18,6 +18,12 @@ pub struct SecretRule {
     pub keywords: Vec<String>,
     pub entropy: f64,
     pub fix: String,
+    /// Plain-language explanation of the problem (no jargon).
+    pub what_is_wrong: String,
+    /// One sentence on impact.
+    pub why_it_matters: String,
+    /// Offline AI fix-prompt template with `{file}` / `{line}` / … placeholders.
+    pub fix_prompt_template: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -37,6 +43,12 @@ struct RawRule {
     entropy: f64,
     #[serde(default)]
     fix: String,
+    #[serde(default)]
+    what_is_wrong: String,
+    #[serde(default)]
+    why_it_matters: String,
+    #[serde(default)]
+    fix_prompt_template: String,
 }
 
 /// Compiled rule set with an Aho-Corasick keyword prefilter.
@@ -67,6 +79,14 @@ impl RuleSet {
             })?;
             let regex = Regex::new(&raw.regex)
                 .map_err(|e| anyhow::anyhow!("rule '{}': invalid regex: {e}", raw.id))?;
+            if raw.what_is_wrong.trim().is_empty() {
+                anyhow::bail!("rule '{}': what_is_wrong must be non-empty", raw.id);
+            }
+            if raw.fix_prompt_template.trim().is_empty() {
+                anyhow::bail!("rule '{}': fix_prompt_template must be non-empty", raw.id);
+            }
+            crate::fixprompt::validate_placeholders(&raw.fix_prompt_template)
+                .map_err(|e| anyhow::anyhow!("rule '{}': fix_prompt_template: {e}", raw.id))?;
             rules.push(SecretRule {
                 id: raw.id,
                 description: raw.description,
@@ -75,6 +95,9 @@ impl RuleSet {
                 keywords: raw.keywords,
                 entropy: raw.entropy,
                 fix: raw.fix,
+                what_is_wrong: raw.what_is_wrong,
+                why_it_matters: raw.why_it_matters,
+                fix_prompt_template: raw.fix_prompt_template,
             });
         }
         Ok(Self::compile(rules))

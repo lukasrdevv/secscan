@@ -1,5 +1,6 @@
 //! Shared check trait and finding types for web rules.
 
+use crate::fixprompt::{finding_id, web_rule_meta};
 use crate::severity::Severity;
 use crate::web::stack::Stack;
 use serde::Serialize;
@@ -8,6 +9,8 @@ use std::path::{Path, PathBuf};
 /// One web-security finding.
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct WebFinding {
+    /// Stable short id (rule + file + line) for `secscan fix <id>`.
+    pub id: String,
     pub rule_id: String,
     pub severity: Severity,
     pub file: PathBuf,
@@ -15,6 +18,12 @@ pub struct WebFinding {
     pub title: String,
     pub why: String,
     pub fix: String,
+    /// Plain-language explanation of the problem.
+    pub what_is_wrong: String,
+    /// One sentence on impact.
+    pub why_it_matters: String,
+    /// Offline AI fix-prompt template.
+    pub fix_prompt_template: String,
 }
 
 impl WebFinding {
@@ -27,14 +36,37 @@ impl WebFinding {
         why: impl Into<String>,
         fix: impl Into<String>,
     ) -> Self {
+        let rule_id = rule_id.into();
+        let file: PathBuf = file.into();
+        let line = line.max(1);
+        let file_str = file.to_string_lossy().replace('\\', "/");
+        let title = title.into();
+        let why = why.into();
+        let meta = web_rule_meta(&rule_id);
+        let (what_is_wrong, why_it_matters, fix_prompt_template) = match meta {
+            Some(m) => (
+                m.what_is_wrong.to_string(),
+                m.why_it_matters.to_string(),
+                m.fix_prompt_template.to_string(),
+            ),
+            None => (
+                title.clone(),
+                why.clone(),
+                "In `{file}` line {line} there is a web security issue (`{rule_id}`). Fix that single problem. Change nothing else.".into(),
+            ),
+        };
         Self {
-            rule_id: rule_id.into(),
+            id: finding_id(&rule_id, &file_str, line),
+            rule_id,
             severity,
-            file: file.into(),
-            line: line.max(1),
-            title: title.into(),
-            why: why.into(),
+            file,
+            line,
+            title,
+            why,
             fix: fix.into(),
+            what_is_wrong,
+            why_it_matters,
+            fix_prompt_template,
         }
     }
 }

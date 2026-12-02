@@ -1,5 +1,6 @@
 //! Core secret-scanning engine.
 
+use crate::fixprompt::finding_id;
 use crate::secrets::entropy::shannon_entropy;
 use crate::secrets::mask::mask_secret;
 use crate::secrets::placeholder::is_placeholder;
@@ -14,6 +15,8 @@ pub const IGNORE_MARKER: &str = "secscan:ignore";
 /// A single secret finding.
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct SecretHit {
+    /// Stable short id (rule + file + line) for `secscan fix <id>`.
+    pub id: String,
     pub rule_id: String,
     pub description: String,
     pub severity: Severity,
@@ -22,6 +25,12 @@ pub struct SecretHit {
     /// Masked secret snippet (first 4 + last 2).
     pub masked: String,
     pub fix: String,
+    /// Plain-language explanation of the problem.
+    pub what_is_wrong: String,
+    /// One sentence on impact.
+    pub why_it_matters: String,
+    /// Offline AI fix-prompt template.
+    pub fix_prompt_template: String,
     /// Optional git metadata (filled by history/staged scanners).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub commit: Option<String>,
@@ -41,6 +50,12 @@ impl SecretHit {
             self.masked
         )
     }
+
+    /// Rebuild the stable finding id after the file path is finalised.
+    pub fn refresh_id(&mut self) {
+        let file = self.file.to_string_lossy().replace('\\', "/");
+        self.id = finding_id(&self.rule_id, &file, self.line.max(1));
+    }
 }
 
 /// Scan a single file's text content.
@@ -51,6 +66,7 @@ pub fn scan_file(rules: &RuleSet, file: &Path, relative: &Path, content: &str) -
             // Prefer relative path for reporting; keep absolute unused for now.
             let _ = file;
             h.file = relative.to_path_buf();
+            h.refresh_id();
             h
         })
         .collect()
@@ -103,7 +119,9 @@ fn collect_line_hits(
             continue;
         }
 
+        let file_str = file.to_string_lossy().replace('\\', "/");
         hits.push(SecretHit {
+            id: finding_id(&rule.id, &file_str, line_no),
             rule_id: rule.id.clone(),
             description: rule.description.clone(),
             severity: rule.severity,
@@ -111,6 +129,9 @@ fn collect_line_hits(
             line: line_no,
             masked: mask_secret(secret),
             fix: rule.fix.clone(),
+            what_is_wrong: rule.what_is_wrong.clone(),
+            why_it_matters: rule.why_it_matters.clone(),
+            fix_prompt_template: rule.fix_prompt_template.clone(),
             commit: None,
             author: None,
             date: None,

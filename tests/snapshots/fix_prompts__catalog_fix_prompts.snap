@@ -1,0 +1,11 @@
+---
+source: tests/fix_prompts.rs
+expression: "serde_json::Value::Object(map)"
+---
+{
+  "risky-dotenv": "In `next.config.ts` there is a `.env` file that should not be committed. Add it to `.gitignore`, keep only `.env.example` with empty placeholders, and remove secrets from the repo. Change nothing else.",
+  "risky-ssh-key": "In `next.config.ts` there is a private SSH key. Remove it from the repository, rotate the key, and keep keys out of the project. Change nothing else.",
+  "web-cookie-missing-httponly": "In `next.config.ts` line 1, a cookie is missing `httpOnly`. Set `httpOnly: true` for that cookie. Change nothing else.",
+  "web-cors-wildcard": "In `next.config.ts` line 1, CORS allows `*`. Replace it with a strict allowlist of trusted front-end origins. Change nothing else.",
+  "web-missing-content_security_policy": "In `next.config.ts`, the app doesn't send a Content-Security-Policy header. Add a strict CSP via the project's headers config. Change nothing else."
+}
